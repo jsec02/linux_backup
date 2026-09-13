@@ -1,4 +1,4 @@
-### backup_script
+### linux_backup
 
 A comprehensive backup automation script built on [Restic](https://github.com/restic/restic) with dual-repository redundancy. Backs up configuration files, code, notes, and databases to both a local Raspberry Pi and [Backblaze B2](https://www.backblaze.com/cloud-storage) cloud storage. Features include automated retention policies, integrity checking, and single-command execution of all backup jobs.
 
@@ -23,7 +23,7 @@ SUM:                              2             23             20             71
 ### Project Structure
 
 ```
-backup_system
+linux_backup
 ├── backup
 └── README.md
 
