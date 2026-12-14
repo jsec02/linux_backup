@@ -47,15 +47,25 @@ restic_backup() {
     # If paths array is empty, return early
     ((${#paths[@]} == 0)) && return
 
+    # Use no extra options by default
+    local opts=()
+
+    # Use restic_kali key if backing up from kali
+    # R1 should be sftp:restic_kali@10.0.0.30:/home/restic_kali/restic_kali
+    # set from /home/master/dotfiles/zsh/.zshenv.local
+    if [[ "$HOSTNAME" == "kali" ]]; then
+        opts=(-o "sftp.args=-i /home/master/restic_kali -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new")
+    fi
+
     for repo in "${REPOSITORIES[@]}"; do
         # </dev/tty: allows sudo interactive prompts to reach the terminal through the while read loop
-        $cmd --repo "$repo" backup "${paths[@]}" --tag "$tag" </dev/tty
+        $cmd --repo "$repo" "${opts[@]}" backup "${paths[@]}" --tag "$tag" </dev/tty
         # Sudo backups write cache files as root
         # Fix ownership before the non-sudo forget below
         [[ "$cmd" == "sudo --preserve-env restic" ]] && sudo chown -R "$USER:$USER" "$HOME/.cache/restic" </dev/tty
         # Group by hosts and tags to prevent path changes from creating orphaned snapshots
         # Restic forget never needs sudo
-        restic --repo "$repo" forget --host "$HOSTNAME" --tag "$tag" --keep-last 7 --group-by hosts,tags --prune
+        restic --repo "$repo" "${opts[@]}" forget --host "$HOSTNAME" --tag "$tag" --keep-last 7 --group-by hosts,tags --prune
     done
 }
 
